@@ -533,7 +533,7 @@ const SCENES={
     tip:"豆腐怎么做？从水研取浆开始，把豆花压成一块豆腐。",anim:"mill"},
   market:{map:"main",name:"腐乳作坊",region:"第三站 · 红腐乳工艺",emoji:"",x:56,y:40,
     pic:"furu",collect:"一块红腐乳",item:"",action:"阅读红腐乳配方",actionVerb:"红腐乳工艺",
-    steps:[],eventIds:["e-furu-wuli"],db:"tech",tip:"翻读《物理小识》的红腐乳配方。",anim:""},
+    steps:[],eventIds:[],db:"tech",tip:"翻读《物理小识》的红腐乳配方。",anim:""},
   dock:{map:"main",name:"河港码头",region:"第四站 · 商品与贸易（解锁新地图）",emoji:"",x:81,y:24,
     collect:"一张货运单据",item:"",action:" 装船出海",actionVerb:"装袋、过秤与扬帆",
     steps:["黄豆与豆饼装进麻袋，扎紧袋口","在码头过秤、记账，贴上商号标记","一袋袋搬上帆船，压稳船舱","解开缆绳，船帆顺着河风升起","码头之外，是更远的海上贸易世界"],
@@ -932,7 +932,6 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-close-scene]"))
 
 /* ========== init ========== */
 renderHome();
-renderDb("tech");renderDb("trade");renderDb("daily");
 renderJourney();
 </script>
 <style id="ppt68-minimal-style">
@@ -957,5 +956,6 @@ function openMarketImage(src,i){if(document.querySelector('.market-image-popup')
 var oldRenderScene=renderScene;
 renderScene=function(){oldRenderScene();if(JSTATE.scene==='imperial'){var leaf=document.querySelector('#sceneOverlay .leaf'),proofs=leaf&&leaf.querySelectorAll('.proof'),proofEl=proofs&&proofs[0],qhead=leaf&&leaf.querySelector('.qhead');if(proofEl&&qhead){qhead.parentNode.insertBefore(proofEl,qhead);var land=leaf.querySelector('.land');if(land&&!land.querySelector('.proof'))land.remove()}if(proofs)for(var z=1;z<proofs.length;z++)proofs[z].remove();if(proofEl)proofEl.querySelectorAll('.zoom').forEach(function(b,i){b.onclick=function(){openMarketImage(b.querySelector('img').src,i)}})}};
 document.addEventListener('click',function(e){var z=e.target.closest&&e.target.closest('.zoom');if(z&&JSTATE.scene==='imperial'){var im=z.querySelector('img');if(im)openMarketImage(im.src,0)}});
+renderDb("tech");renderDb("trade");renderDb("daily");
 renderJourney();
 </script><style id="ppt68-image-style">.market-image-popup{position:fixed;inset:0;z-index:9999;background:rgba(21,38,32,.86);display:flex;align-items:center;justify-content:center;padding:48px}.market-image-popup img{max-width:90vw;max-height:86vh;object-fit:contain;background:#fff8ed;border-radius:12px;box-shadow:0 15px 50px #0008}.market-image-close{position:fixed;right:28px;top:22px;width:42px;height:42px;border:0;border-radius:50%;background:#fff8ed;color:#23453b;font-size:28px;cursor:pointer}.image-label{position:fixed;bottom:18px;color:#fff8ed;font-size:14px}</style></body></html>
