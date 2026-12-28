@@ -434,7 +434,17 @@ function renderHome(){
     <div class="panel dbcard" data-go="trade"><div class="ic">02</div><h3>商品与贸易</h3><p>豆饼为什么要运往江南？</p><div class="foot">${dbEvents("trade").length} 条贸易事件 · 出口地点配图与史料 ›</div></div>
     <div class="panel dbcard" data-go="daily"><div class="ic">03</div><h3>食物与生活</h3><p>宋人的冬晨，吃一碗什么？</p><div class="foot">${dbEvents("daily").length} 条日常与土地事件 ›</div></div>
   </div>
-  <div class="panel principles"><details><summary>阅读与引用原则</summary><p>本展依据「黄豆数据1742」整理，文献线索尚未逐条回查原件。地图连线表示游玩顺序。</p><ul>
+  <div class="panel principles"><details><summary>网站使用说明</summary>
+    <p>你可以通过互动闯关体验黄豆的旅程，也可以直接查阅历史资料。</p>
+    <ul>
+      <li><b>地图探索：</b>点击「从田野出发」或「黄豆的旅程」，进入手绘地图，探索十个站点；完成河港码头一站后解锁航海贸易新地图。</li>
+      <li><b>史料答题：</b>点击已解锁的地点，观察情境插画、阅读史料提示并回答问题，答对后推进旅程。</li>
+      <li><b>工艺体验：</b>在石磨豆腐坊点击「体验制作豆腐工序」，通过点击或拖动操作体验浸泡、磨碎、过滤、煎煮、点卤，也可以连续观看演示。</li>
+      <li><b>旅行收藏：</b>答对后获得物品和旅行手记；点击右侧「随身背包」的卡片查看物品图片，点击地图下方「旅行手记」的卡片回看该站史料。「探索足迹」记录已到访的地点。</li>
+      <li><b>史料数据库：</b>进入「食物与工艺」「商品与贸易」「食物与生活」，浏览工艺档案、贸易图表、历史事件等资料；支持关键词检索、按确定程度筛选及排序，点击文献编号查看摘录与出处。</li>
+      <li><b>继续或重玩：</b>关卡中可返回上一处或返回地图；进度会自动保留。点击「抹去记忆，重新旅行」可清空进度、重新开始。</li>
+    </ul>
+    <details style="margin-top:14px"><summary>史料阅读与引用注意事项</summary><p>本展依据「黄豆数据1742」整理，文献线索尚未逐条回查原件。地图连线表示游玩顺序。</p><ul>
     <li>历史有争议的事情不强行给出唯一答案；事实、学术解释、传说分列并标注「确定程度」。</li>
     <li>豆腐最早可靠文字记载为宋初《清异录》「小宰羊」；「刘安发明豆腐」标为传说（文献记载）。</li>
     <li>打虎亭汉墓画像石并列「豆腐作坊说」与「酿酒说」；豆浆起源并存「汉代说」与「宋元说」。</li>
@@ -443,7 +453,7 @@ function renderHome(){
     <li>传播与贸易示意是关系示意图，不表示地理疆界、海岸线或真实航线。</li>
     <li>所有配图为示意插画，不是历史照片或考古证据。</li>
     <li>引用具体史实时对应到 sources 文献编号，点击任意 <b>[Sxx]</b> 可查看原文摘录与出处。</li>
-  </ul></details></div>`;
+  </ul></details></details></div>`;
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)switchView(g.dataset.go)});
 
