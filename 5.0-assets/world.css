@@ -22,12 +22,14 @@
 .v5-legend-text b{font-size:12px}.v5-legend-text span{font-size:10px;color:#657768}
 .v5-controls{display:flex;flex-wrap:nowrap;gap:4px;pointer-events:auto;background:#fffcf3e8;border-radius:10px;padding:4px;box-shadow:0 2px 9px #273c2d21}
 .v5-controls button{font-size:15px;font-weight:700;min-width:31px;height:30px;border-radius:7px;border:1px solid #ded9c9;background:#f9f7eb;color:#315144;cursor:pointer}
-.v5-controls button:last-child{font-size:11px;padding:0 8px}
+.v5-controls button[data-orbit="reset"]{font-size:11px;padding:0 8px}
 .v5-controls button:hover,.v5-controls button:focus-visible{background:#f2ce86;border-color:#c29447}
 .world-3d-fail{position:absolute;top:10px;left:10px;right:10px;z-index:4;padding:8px;background:#fffbe5e8;border-radius:8px;font-size:12px;color:#425749;pointer-events:none}
 .hero-art.v5-preview{background:#e9e7db;cursor:pointer}.hero-art.v5-preview img{object-fit:cover}
-@media(max-width:700px){.world.world-3d-ready{height:clamp(400px,85vw,520px)}.v5-legend{inset:8px 8px auto;gap:5px}.v5-legend-text{padding:6px 7px}.v5-legend-text b{font-size:11px}.v5-legend-text span{font-size:8px}.v5-controls{gap:2px}.v5-controls button{min-width:24px;height:26px;font-size:12px}.v5-controls button:last-child{padding:0 3px}.world-3d-ready .hotspot{padding:2px 6px 2px 2px;gap:2px}.world-3d-ready .hotspot .spot{width:20px;height:20px;font-size:9px}.world-3d-ready .hotspot .spotname{font-size:9px}}
+@media(max-width:700px){.world.world-3d-ready{height:clamp(400px,85vw,520px)}.v5-legend{inset:8px 8px auto;gap:5px}.v5-legend-text{padding:6px 7px}.v5-legend-text b{font-size:11px}.v5-legend-text span{font-size:8px}.v5-controls{gap:2px}.v5-controls button{min-width:24px;height:26px;font-size:12px}.v5-controls button[data-orbit="reset"]{padding:0 3px}.world-3d-ready .hotspot{padding:2px 6px 2px 2px;gap:2px}.world-3d-ready .hotspot .spot{width:20px;height:20px;font-size:9px}.world-3d-ready .hotspot .spotname{font-size:9px}}
 
 .hero-art.v5-preview-ready>.world-3d-canvas{display:block;pointer-events:none;}
 .hero-art.v5-preview-ready>img{visibility:hidden;}
 .hero-art.v5-preview-ready .stamp{z-index:2;}
+
+.v5-controls button[data-orbit="motion"]{font-size:11px;padding:0 7px}.v5-controls button[aria-pressed="true"]{background:#d8e8c8;border-color:#82a275;color:#244a35}@media(max-width:700px){.v5-controls button[data-orbit="motion"]{padding:0 3px;font-size:9px}.v5-legend-text span{max-width:112px}}

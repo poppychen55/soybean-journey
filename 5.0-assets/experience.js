@@ -1,4 +1,4 @@
-import {SoyWorld} from './world.js';
+import {SoyWorld} from './world.js?v=2';
 /* Only attaches the original station handlers to the 3D map; the quiz, data,
    reward pages, and journey mechanics remain the original 4.0 code. */
 const $world=()=>document.querySelector('#view-journey .world');
@@ -15,7 +15,7 @@ function makeEngine(){
 }
 function mountPreview(){
  let h=document.querySelector('#view-home .hero-art.v5-preview');if(!h||failed)return;
- if(observer)observer.disconnect();try{makeEngine();host=null;previewHost=h;h.prepend(canvas);h.classList.add('v5-preview-ready');engine.enabled=false;engine.setMap('main');engine.reset();
+ if(observer)observer.disconnect();try{makeEngine();host=null;previewHost=h;h.prepend(canvas);h.classList.add('v5-preview-ready');engine.enabled=false;engine.motion=false;engine.setMap('main');engine.reset();
  const draw=()=>{if(CURRENT_VIEW==='home'){engine.resize(h.clientWidth,h.clientHeight);engine.draw()}};observer=new ResizeObserver(draw);observer.observe(h);draw();
  }catch(err){console.warn('3D preview unavailable',err);h.classList.remove('v5-preview-ready');failed=true}
 }
@@ -26,9 +26,9 @@ function mount(){let h=$world();if(!h||CURRENT_VIEW!=='journey')return;
    if(previewHost)previewHost.classList.remove('v5-preview-ready');makeEngine();
    engine.enabled=true;h.prepend(canvas);h.classList.add('world-3d-ready');
    let oldLegend=h.querySelector('.v5-legend');if(oldLegend)oldLegend.remove();
-   let ctrl=document.createElement('div');ctrl.className='v5-legend';ctrl.innerHTML='<div class="v5-legend-text"><b>三维微缩世界</b><span>拖动旋转 · 滚轮缩放 · 点击站点</span></div><div class="v5-controls" aria-label="三维地图操作"><button type="button" data-orbit="left" aria-label="向左旋转" title="向左旋转">↶</button><button type="button" data-orbit="right" aria-label="向右旋转" title="向右旋转">↷</button><button type="button" data-orbit="zoom-in" aria-label="放大地图" title="放大地图">+</button><button type="button" data-orbit="zoom-out" aria-label="缩小地图" title="缩小地图">−</button><button type="button" data-orbit="reset" aria-label="恢复初始视角" title="恢复初始视角">复位</button></div>';h.append(ctrl);
-   let action=a=>{if(a==='left')engine.turn(.30);if(a==='right')engine.turn(-.30);if(a==='zoom-in')engine.setZoom(engine.zoom*1.20);if(a==='zoom-out')engine.setZoom(engine.zoom/1.20);if(a==='reset')engine.reset();project()};
-   ctrl.querySelectorAll('[data-orbit]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.orbit)));
+   let ctrl=document.createElement('div');ctrl.className='v5-legend';ctrl.innerHTML='<div class="v5-legend-text"><b>三维微缩世界</b><span>拖动旋转 · 滚轮缩放 · 点击站点</span></div><div class="v5-controls" aria-label="三维地图操作"><button type="button" data-orbit="left" aria-label="向左旋转" title="向左旋转">↶</button><button type="button" data-orbit="right" aria-label="向右旋转" title="向右旋转">↷</button><button type="button" data-orbit="zoom-in" aria-label="放大地图" title="放大地图">+</button><button type="button" data-orbit="zoom-out" aria-label="缩小地图" title="缩小地图">−</button><button type="button" data-orbit="reset" aria-label="恢复初始视角" title="恢复初始视角">复位</button><button type="button" data-orbit="motion" aria-label="开启或关闭动态景物" aria-pressed="false" title="开启或关闭动态景物">动景</button></div>';h.append(ctrl);
+   let action=a=>{if(a==='left')engine.turn(.30);if(a==='right')engine.turn(-.30);if(a==='zoom-in')engine.setZoom(engine.zoom*1.20);if(a==='zoom-out')engine.setZoom(engine.zoom/1.20);if(a==='reset')engine.reset();if(a==='motion'){engine.motion=!engine.motion;engine.dirty=true;ctrl.querySelector('[data-orbit=motion]').setAttribute('aria-pressed',String(engine.motion));}project()};
+   ctrl.querySelector('[data-orbit=motion]').setAttribute('aria-pressed',String(engine.motion));ctrl.querySelectorAll('[data-orbit]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.orbit)));
    canvas.onkeydown=e=>{let a={ArrowLeft:'left',ArrowRight:'right','+':'zoom-in','=':'zoom-in','-':'zoom-out',Home:'reset'}[e.key];if(a){e.preventDefault();action(a)}};
    engine.setMap(JSTATE.map);refreshProgress();
    for(const el of labels()){let id=el.dataset.node;let name=SCENES[id].name;el.title=name+(JSTATE.seen.includes(id)?' · 已发现':unlocked(id)?' · 可前往':' · 未解锁');}
@@ -36,7 +36,7 @@ function mount(){let h=$world();if(!h||CURRENT_VIEW!=='journey')return;
    engine.resize(h.clientWidth,h.clientHeight);project();ready=true;h.dataset.three='ready';
  }catch(err){console.warn('3D rendering unavailable; original map is retained',err);failed=true;if(engine)engine.enabled=false;explainFailure(h)}
 }
-function suspend(){if(engine)engine.enabled=false;if(observer)observer.disconnect()}
+function suspend(){if(engine){engine.enabled=false;engine.motion=false;}if(observer)observer.disconnect()}
 const originalJourney=renderJourney;
 renderJourney=function(){originalJourney();if(CURRENT_VIEW==='journey')mount();else suspend()};
 const originalSwitch=switchView;
