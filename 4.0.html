@@ -437,14 +437,14 @@ function renderHome(){
   <div class="panel principles"><details><summary>网站使用说明</summary>
     <p>你可以通过互动闯关体验黄豆的旅程，也可以直接查阅历史资料。</p>
     <ul>
-      <li><b>地图探索：</b>点击「从田野出发」或「黄豆的旅程」，进入手绘地图，探索十个站点；主地图与航海贸易新地图从开始即可自由切换，所有地点均可直接探索。</li>
-      <li><b>史料答题：</b>点击任意地点，观察情境插画、阅读史料提示并回答问题，无需答对即可前往其他地点。</li>
+      <li><b>地图探索：</b>点击「从田野出发」或「黄豆的旅程」，进入手绘地图，探索十个站点；完成河港码头一站后解锁航海贸易新地图。</li>
+      <li><b>史料答题：</b>点击已解锁的地点，观察情境插画、阅读史料提示并回答问题，答对后推进旅程。</li>
       <li><b>工艺体验：</b>在石磨豆腐坊点击「体验制作豆腐工序」，通过点击或拖动操作体验浸泡、磨碎、过滤、煎煮、点卤，也可以连续观看演示。</li>
       <li><b>旅行收藏：</b>答对后获得物品和旅行手记；点击右侧「随身背包」的卡片查看物品图片，点击地图下方「旅行手记」的卡片回看该站史料。「探索足迹」记录已到访的地点。</li>
       <li><b>史料数据库：</b>进入「食物与工艺」「商品与贸易」「食物与生活」，浏览工艺档案、贸易图表、历史事件等资料；支持关键词检索、按确定程度筛选及排序，点击文献编号查看摘录与出处。</li>
       <li><b>继续或重玩：</b>关卡中可返回上一处或返回地图；进度会自动保留。点击「抹去记忆，重新旅行」可清空进度、重新开始。</li>
     </ul>
-    <details style="margin-top:14px"><summary>史料阅读与引用注意事项</summary><p>本展依据「黄豆数据1742」整理，文献线索尚未逐条回查原件。地图连线表示建议游玩顺序，探索不受顺序限制。</p><ul>
+    <details style="margin-top:14px"><summary>史料阅读与引用注意事项</summary><p>本展依据「黄豆数据1742」整理，文献线索尚未逐条回查原件。地图连线表示游玩顺序。</p><ul>
     <li>历史有争议的事情不强行给出唯一答案；事实、学术解释、传说分列并标注「确定程度」。</li>
     <li>豆腐最早可靠文字记载为宋初《清异录》「小宰羊」；「刘安发明豆腐」标为传说（文献记载）。</li>
     <li>打虎亭汉墓画像石并列「豆腐作坊说」与「酿酒说」；豆浆起源并存「汉代说」与「宋元说」。</li>
@@ -544,11 +544,11 @@ const SCENES={
   market:{map:"main",name:"腐乳作坊",region:"第三站 · 红腐乳工艺",emoji:"",x:56,y:40,
     pic:"furu",collect:"一块红腐乳",item:"",action:"阅读红腐乳配方",actionVerb:"红腐乳工艺",
     steps:[],eventIds:[],db:"tech",tip:"翻读《物理小识》的红腐乳配方。",anim:""},
-  dock:{map:"main",name:"河港码头",region:"第四站 · 商品与贸易",emoji:"",x:81,y:24,
+  dock:{map:"main",name:"河港码头",region:"第四站 · 商品与贸易（解锁新地图）",emoji:"",x:81,y:24,
     pic:"dock_scene",collect:"一张货运单据",item:"",action:" 装船出海",actionVerb:"装袋、过秤与扬帆",
     steps:["黄豆与豆饼装进麻袋，扎紧袋口","在码头过秤、记账，贴上商号标记","一袋袋搬上帆船，压稳船舱","解开缆绳，船帆顺着河风升起","码头之外，是更远的海上贸易世界"],
     eventIds:["e-liaohe","e-doujin","e-yingkou-output","e-yingkou-oil","e-northeast"],db:"trade",
-    tip:"可以随时前往「航海贸易」新地图。",anim:"dock"},
+    tip:"最后一站：完成装船，就能解锁「航海贸易」新地图。",anim:"dock"},
   yingkou:{map:"trade",name:"营口（牛庄）",region:"贸易地 A · 东北豆货总口",emoji:"",x:19,y:55,
     pic:"yingkou",collect:"牛庄豆饼样本",item:"",action:" 过秤装袋",actionVerb:"辽河码头与油坊",
     steps:["帆船沿辽河抵达营口码头","大豆入油坊榨油，余下豆饼压成圆饼","过秤计量，记入商号账册","「牛庄大豆」「牛庄豆饼」装船待运","豆货从这里走向江南与海外"],
@@ -578,7 +578,12 @@ const SAVE_KEY="soy_journal_6";
 let JSTATE={seen:[],bag:[],map:"main",scene:null,step:0,hits:0,done:false};
 try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(saved&&Array.isArray(saved.seen))JSTATE={...JSTATE,...saved}}catch(_){}
 function saveJ(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({seen:JSTATE.seen,bag:JSTATE.bag,map:JSTATE.map}))}catch(_){}}
-function unlocked(id){return ALL_ORDER.includes(id)}
+function unlocked(id){
+  if(id==="field")return true;
+  if(MAIN_ORDER.includes(id)){const i=MAIN_ORDER.indexOf(id);return JSTATE.seen.includes(MAIN_ORDER[i-1])}
+  if(!JSTATE.seen.includes("dock"))return false;
+  return id==='yingkou'||(id==='global'?TRADE_ORDER.slice(1,4).some(n=>JSTATE.seen.includes(n)):JSTATE.seen.includes('yingkou'));
+}
 function nextNode(id){
   if(TRADE_ORDER.includes(id))return TRADE_ORDER.find(n=>unlocked(n)&&!JSTATE.seen.includes(n));const i=ALL_ORDER.indexOf(id);return i>=0&&i<ALL_ORDER.length-1?ALL_ORDER[i+1]:null;
 }
@@ -660,11 +665,11 @@ function paintMilk(k,p){
 }
 function renderJourney(){
   const onTrade=JSTATE.map==="trade";
-  const unlockedTrade=true;
+  const unlockedTrade=JSTATE.seen.includes("dock");
   const order=onTrade?TRADE_ORDER:MAIN_ORDER;
   const doneCount=JSTATE.seen.filter(id=>(onTrade?TRADE_ORDER:MAIN_ORDER).includes(id)).length;
   const next=order.find(id=>!JSTATE.seen.includes(id));
-  const tip=next?'点击地图上的任意地点，读题寻证。':(onTrade?"新地图已全部点亮！可以查看旅行手记。":"主地图已点亮！点击「扬帆启航」进入航海贸易新地图。");
+  const tip=next?'点击「'+SCENES[next].name+'」，读题寻证。':(onTrade?"新地图已全部点亮！可以查看旅行手记。":"主地图已点亮！点击「扬帆启航」解锁航海贸易新地图。");
   $("#view-journey").innerHTML=`
   <div class="jhead"><div><div class="eyebrow">沿途寻证　/　九站手记</div><h1 class="serif" style="margin:4px 0 0;font-size:28px">黄豆的旅程</h1></div>
     <div class="maptabs"><button class="maptab ${!onTrade?"on":""}" data-map="main"> 主地图 · 田野到码头</button>
@@ -672,7 +677,7 @@ function renderJourney(){
   </div>
   <div class="jlayout">
     <section class="panel mapwrap">
-      <div class="maphead"><span>${onTrade?" 航海贸易图景 · 出口地点与史料":" 黄豆世界 · 探索主地图"}</span><span>${onTrade?"关系示意图，不表示真实航线":"点击任意节点进入子场景"}</span></div>
+      <div class="maphead"><span>${onTrade?" 航海贸易图景 · 出口地点与史料":" 黄豆世界 · 探索主地图"}</span><span>${onTrade?"关系示意图，不表示真实航线":"点击已解锁的节点进入子场景"}</span></div>
       <div class="world">
         <img src="${onTrade?IMG.trade_map:IMG.main_map}" alt="${onTrade?"航海贸易地图":"手绘黄豆世界地图"}">
         <div class="vignette"></div>
@@ -689,7 +694,7 @@ function renderJourney(){
     <aside class="panel side">
       <div class="eyebrow">YOUR JOURNEY</div><h2>探索足迹</h2>
       <div class="progress"><div class="ring" id="ring"><div>${Math.round(doneCount/order.length*100)}%</div></div>
-        <p>${doneCount?`已点亮 ${doneCount} / ${order.length} 个场景。<br>${next?"可自由选择地图上的地点。":"这一张地图已全部完成。"}`:"旅程刚刚开始。<br>自由选择地图上的任意地点吧。"}</p></div>
+        <p>${doneCount?`已点亮 ${doneCount} / ${order.length} 个场景。<br>${next?"下一站："+SCENES[next].name:"这一张地图已全部完成。"}`:"旅程刚刚开始。<br>点亮地图上的第一个地点吧。"}</p></div>
       <div class="footprints"><div class="trail">${[...new Set([...JSTATE.seen,...way])].map(n=>`<button onclick="visitNode('${n}')">${SCENES[n].name}</button>`).join(' › ')}</div>${ALL_ORDER.map(id=>`<div class="foot ${JSTATE.seen.includes(id)?"done":""}"><span class="dot">${JSTATE.seen.includes(id)?"":"·"}</span>${ALL_ORDER.indexOf(id)+1}. ${SCENES[id].name}<span style="margin-left:auto">${JSTATE.seen.includes(id)?"已发现":unlocked(id)?"可前往":"未解锁"}</span></div>`).join("")}</div>
       <div class="bag"><h3> 随身背包 <span id="bagCount">${JSTATE.bag.length} / ${ALL_ORDER.length}</span></h3>
         <div class="items">${JSTATE.bag.length?JSTATE.bag.map(id=>`<button type="button" class="item" onclick="showBagItem('${id}')">${String(ALL_ORDER.indexOf(id)+1).padStart(2,'0')}<small>${SCENES[id].collect}</small></button>`).join(""):'<span class="note">探索子场景后收集物件</span>'}</div></div>
@@ -706,7 +711,7 @@ function previous(){const n=ALL_ORDER.indexOf(JSTATE.scene);if(n<=0)return;const
 
 function preview(id){visitNode(id)}
 function visitNode(id){viewing=false;
-  const s=SCENES[id];if(!unlocked(id)){toast("这个地点不存在。");return}
+  const s=SCENES[id];if(!unlocked(id)){toast("先完成前面的探索，这个地点就会开放！");return}
   
   if(way[way.length-1]!==id)way.push(id);JSTATE.map=s.map;JSTATE.scene=id;JSTATE.step=0;JSTATE.hits=0;JSTATE.done=false;
   renderScene();
@@ -744,7 +749,7 @@ global:['把旧报中的出口货和今天的进口表对照：2023 年中国最
 }
 let epoch=0;
 function resetTrip(){
- way=[];JSTATE={seen:[],bag:[],map:'main',scene:null,step:0,hits:0,done:false};saveJ();closeScene();switchView('journey');toast('新旅程开始了，请自由探索地图上的地点')
+ way=[];JSTATE={seen:[],bag:[],map:'main',scene:null,step:0,hits:0,done:false};saveJ();closeScene();switchView('journey');toast('新旅程开始了，请点亮金色田野')
 }
 function proof(id){
  const [,,,title,quote,url]=quiz[id]
@@ -752,13 +757,12 @@ function proof(id){
 }
 function foot(id){
  const done=JSTATE.seen.includes(id),last=JSTATE.seen.length===ALL_ORDER.length
- return (ALL_ORDER.indexOf(id)>0?`<button class="btn ghost sm" onclick="previous()">返回上一处</button>`: '')+button('返回地图','closeScene()')+button('查看手记',done?`notebook('${id}')`:'notebook()',done)+(!last?button('去下一个地方',`onward('${id}')`,true):'')
+ return (ALL_ORDER.indexOf(id)>0?`<button class="btn ghost sm" onclick="previous()">返回上一处</button>`: '')+button('返回地图','closeScene()')+button('查看手记',done?`notebook('${id}')`:'notebook()',done)+(done&&!last?button('去下一个地方',`onward('${id}')`,true):'')
 }
 function onward(id){
  if(id==='dock'){JSTATE.map='trade';saveJ();closeScene();return}
  if(MAIN_ORDER.includes(id)){visitNode(nextNode(id));return}
- let opts=TRADE_ORDER.filter(n=>n!==id&&!JSTATE.seen.includes(n)&&unlocked(n))
- if(!opts.length){closeScene();return}
+ let opts=TRADE_ORDER.filter(n=>!JSTATE.seen.includes(n)&&unlocked(n))
  if(opts.length===1)return visitNode(opts[0])
  showPaper('选择下一处',`<div class="row">${opts.map(n=>button(SCENES[n].name,`visitNode('${n}')`,true)).join('')}</div>`,button('返回上一处','previous()')+button('返回地图','closeScene()')+button('查看手记','notebook()'))
 }
